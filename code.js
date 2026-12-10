@@ -1,14 +1,13 @@
 const fs = require("fs");
 
-const { argv } = require("node:process");
 
 const db = [];
 const command = process.argv[2];
 const task = {
     title: process.argv[3],
-    completed: false
+    completed: false,
+    state : "pending"
 }
-
 
 
    if(command === "add") {
@@ -49,22 +48,35 @@ const updatedData = JSON.stringify(db, null, 2);
           }
 
           const parseData = JSON.parse(data);
+          
 
-          db.push(parseData);
-          console.log(parseData)
+          db.push(...parseData);
+   
+          const taskIndex = Number(process.argv[3]) - 1;
 
-          db[process.argv[3] - 1]["completed"] = true;
+          if( !db[taskIndex]) {
+              console.log("Task ID must be present!")
+          }
+          else {
+          const markingTask = db[taskIndex];
 
-          fs.writeFile("./db.json", parseData, "utf8", (err, data) => {
 
-              if(err) {
-                  console.error(err);
-              }
+          markingTask["completed"] = true;
+          markingTask["state"] = "finished!";
 
-               console.log(db)
-          })
+
+              const finishedTasks = JSON.stringify(db);
+
+              fs.writeFile("./db.json", finishedTasks, "utf8", (err, data) => {
+                  if(err) {
+                      console.error(err);
+                  }
+                  console.log("Finished task has been marked!")
+              })
+
+
+         }
       })
-
       
   }
 
@@ -79,12 +91,11 @@ const updatedData = JSON.stringify(db, null, 2);
           }
 
       const parseData =    JSON.parse(data);
-          db.push(parseData);
+          db.push(...parseData);
 
-          console.log(db)
 
-          for(let i = 0; i < db[0].length; i++){
-              console.log(i+1, db[0][i]["title"]);
+          for(let i = 0; i < db.length; i++){
+              console.log(i+1, `${db[i]["title"]} ${db[i]["state"]}`);
           }
       })
 
