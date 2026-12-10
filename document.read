@@ -1,0 +1,37 @@
+Node.js terminal application documentation
+Read these in roughly this order:
+
+1. Process — process.argv, process.cwd(), process.env, process.exitCode, stdin, stdout, stderr, signals.
+
+2. Util — parseArgs — Command-line arguments, options, flags, and validation.
+
+3. Readline — Interactive terminal input, question(), createInterface(), and events.
+
+4. File System — Reading, writing, appending, and managing files.
+
+5. Path — join(), resolve(), dirname(), and file paths.
+
+6. Child Processes — Running external commands using spawn() and exec().
+
+7. Streams — Reading and writing data streams.
+
+8. TTY — Terminal detection, dimensions, and raw mode.
+
+9. OS — Operating system information, memory, and uptime.
+
+10. Events — EventEmitter and event-driven programming.
+
+11. Errors — Error handling and error types.
+
+12. Modules — CommonJS modules and require().
+
+13. Test Runner — Writing and running automated tests.
+
+14. Debugger — Debugging Node.js applications.
+
+15. npm — package.json bin — Shebangs and making your CLI executable.
+Recommended reading priority
+- Read first: 1–5.
+- Read while developing: 6–11.
+- Read when preparing for larger projects: 12–15.
+You can use this as your Node.js CLI documentation checklist.
