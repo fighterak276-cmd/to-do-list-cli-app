@@ -1,7 +1,12 @@
 const fs = require("fs");
 
+     
 
 const db = [];
+const checkPoint = [];
+
+      //why this is not updating db??;
+    // console.log(db)
 const command = process.argv[2];
 const task = {
     title: process.argv[3],
@@ -12,14 +17,33 @@ const task = {
 
    if(command === "add") {
 
-       fs.readFile("./db.json", "utf8", (err, data) => {
+ fs.readFile("./db.json", "utf8", (err, data) => {
+         if(err) {
+             console.error(err);
+         }
+         checkPoint.push(JSON.parse(data));
 
+
+         const stringify = JSON.stringify(data);
+
+
+         if(stringify.slice(0, 2) !== `"[` && stringify.slice(-2) !== `]"`) {
+  
+             fs.writeFile("./db.json", "[]", "utf8", (err, data) => {
+                 if(err) {
+                     console.error(err);
+                 }
+                 //nothing to do here;
+                 //
+                 fs.readFile("./db.json", "utf8", (err, data) => {
+              console.log("before parsing: ", data)
            if(err) {
                console.error(err);
                return;
            }
-
-           db.push(...JSON.parse(data));
+           console.log("parsed ", data) 
+           
+          // db.push(...JSON.parse(data));
        
        
                db.push(task);
@@ -38,7 +62,13 @@ const updatedData = JSON.stringify(db, null, 2);
      
    });
 
+             })
+         }
+         
+     })
 
+
+      
  }
   else if(command === "done") {
 
