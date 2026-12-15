@@ -1,9 +1,7 @@
 const fs = require("fs");
 
 const db = [];
-
-//why this is not updating db??;
-// console.log(db)
+const commands = ["add", "list", "remove", "done"];
 const command = process.argv[2];
 const task = {
   title: process.argv[3],
@@ -11,9 +9,19 @@ const task = {
   state: "pending",
 };
 
+if (!commands.includes(command)) {
+  console.log("command not found!");
+  return;
+}
+// add function!!
 if (command === "add") {
   if (task.title === undefined) {
-    console.log("Task name must be present");
+    console.log("Task name must be provided!");
+    return;
+  }
+
+  if (!isNaN(task.title)) {
+    console.log("Task name must be a string!");
     return;
   }
 
@@ -36,7 +44,7 @@ if (command === "add") {
 
         fs.readFile("./db.json", "utf8", (err, data) => {
           if (err) {
-            conosle.error(err);
+            console.error(err);
             return;
           }
           const parsedData = JSON.parse(data);
@@ -81,8 +89,18 @@ if (command === "add") {
         });
       });
     } // end of Array.isArray if statement.
-  });
+  }); //done function!!
 } else if (command === "done") {
+  if (task.title === undefined) {
+    console.log("Task ID must present!");
+    return;
+  }
+
+  if (!Number.isInteger(Number(task.title))) {
+    console.log("Task ID must be a Number!");
+    return;
+  }
+
   fs.readFile("./db.json", "utf8", (err, data) => {
     if (err) {
       throw err;
@@ -92,10 +110,15 @@ if (command === "add") {
 
     db.push(...parseData);
 
-    const taskIndex = Number(process.argv[3]) - 1;
+    const taskIndex = Number(task.title) - 1;
+
+    if (taskIndex < 0) {
+      console.log("Invalid ID!!");
+      return;
+    }
 
     if (!db[taskIndex]) {
-      console.log("Task ID must be present!");
+      console.log("Task ID must be a Number!");
     } else {
       const markingTask = db[taskIndex];
 
@@ -107,26 +130,71 @@ if (command === "add") {
       fs.writeFile("./db.json", finishedTasks, "utf8", (err, data) => {
         if (err) {
           console.error(err);
+          return;
         }
         console.log("Finished task has been marked!");
       });
     }
-  });
+  }); // list function!!
 } else if (command === "list") {
-  console.log(`These are the lists...`);
-
-  //  need to add validation or a function for empty list
-
   fs.readFile("./db.json", "utf8", (err, data) => {
     if (err) {
       throw err;
     }
-
-    const parseData = JSON.parse(data);
-    db.push(...parseData);
+    const parsedData = JSON.parse(data);
+    db.push(...parsedData);
+    //  need to add validation or a function for empty list
+    if (db.length === 0) {
+      console.log("The list is empty!");
+      return;
+    }
+    console.log("These are the lists... ");
 
     for (let i = 0; i < db.length; i++) {
       console.log(i + 1, `${db[i]["title"]} ${db[i]["state"]}`);
     }
+  }); // remove function!!
+} else if (command === "remove") {
+  if (task.title === undefined) {
+    console.log("Task ID must be provided!");
+    return;
+  }
+
+  fs.readFile("./db.json", "utf8", (err, data) => {
+    if (err) {
+      console.error(err);
+      return;
+    }
+    if (!isNaN(Math.floor(task.title))) {
+      console.log("Task ID must be a number!");
+      return;
+    }
+    const parsedData = JSON.parse(data);
+
+    db.push(...parsedData);
+
+    if (task.title <= 0 || task.title > db.length) {
+      console.log("Invalid ID!");
+      return;
+    }
+
+    db.splice(task.title - 1, 1);
+
+    const stringify = JSON.stringify(db);
+
+    fs.writeFile("./db.json", stringify, "utf8", (err, data) => {
+      if (err) {
+        console.error(err);
+        return;
+      }
+
+      console.log("The task has beem removed!");
+      if (db.length !== 0) {
+        console.log("Here is the updated list... ");
+        console.log(...db);
+      } else {
+        console.log("The list is empty now!");
+      }
+    });
   });
 }
