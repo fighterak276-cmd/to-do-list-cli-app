@@ -1,0 +1,5 @@
+echo '[]' > db.json
+
+node rewrite.ts add nix
+node rewrite.ts add linux
+node rewrite.ts add may phoo
