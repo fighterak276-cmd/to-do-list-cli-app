@@ -1,10 +1,12 @@
 const fs = require("fs");
+const taskValidation = require("./taskValidation.js");
 
 const db = [];
 const commands = ["add", "list", "remove", "done"];
-const command = process.argv[2];
+ const [ , , command, ...taskName] = process.argv;
+  const taskValue = taskName.join(" ");
 const task = {
-  title: process.argv[3],
+  title: taskValue,
   completed: false,
   state: "pending",
 };
@@ -15,13 +17,9 @@ if (!commands.includes(command)) {
 }
 // add function!!
 if (command === "add") {
-  if (task.title === undefined) {
-    console.log("Task name must be provided!");
-    return;
-  }
-
-  if (!isNaN(task.title)) {
-    console.log("Task name must be a string!");
+  const error = taskValidation(task.title);
+  if (error) {
+    console.log(error);
     return;
   }
 
@@ -151,7 +149,7 @@ if (command === "add") {
     console.log("These are the lists... ");
 
     for (let i = 0; i < db.length; i++) {
-      console.log(i + 1, `${db[i]["title"]} ${db[i]["state"]}`);
+      console.log(i + 1, `-- ${db[i]["title"]} -- ${db[i]["state"]}`);
     }
   }); // remove function!!
 } else if (command === "remove") {
@@ -165,7 +163,7 @@ if (command === "add") {
       console.error(err);
       return;
     }
-    if (!isNaN(Math.floor(task.title))) {
+    if (isNaN(Math.floor(task.title))) {
       console.log("Task ID must be a number!");
       return;
     }
@@ -178,7 +176,8 @@ if (command === "add") {
       return;
     }
 
-    db.splice(task.title - 1, 1);
+ const deletedTask =  db.splice(task.title - 1, 1);
+      console.log("deletedtask", deletedTask)
 
     const stringify = JSON.stringify(db);
 
@@ -187,8 +186,8 @@ if (command === "add") {
         console.error(err);
         return;
       }
-
-      console.log("The task has beem removed!");
+         console.log(db);
+      console.log(`"The task ${deletedTask[0].title} has beem removed!"`);
       if (db.length !== 0) {
         console.log("Here is the updated list... ");
         console.log(...db);

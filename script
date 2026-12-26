@@ -1,0 +1,5 @@
+echo '[]' > db.json
+
+node code.js add nix
+node code.js add linux
+node code.js add "may phoo"

@@ -1,0 +1,9 @@
+{
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.3",
+    "tape": "^5.11.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
